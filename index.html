@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earth and Space Science Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11100f;
+      --panel: #1b1b1a;
+      --panel-soft: #242321;
+      --text: #f4f0e8;
+      --muted: #bbb2a3;
+      --line: #37332d;
+      --accent: #e2b456;
+      --accent-strong: #f1c96d;
+      --correct: #2f8f63;
+      --correct-strong: #48b97e;
+      --wrong: #a84646;
+      --wrong-strong: #d75d5d;
+      --focus: #7ac7d9;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(226, 180, 86, 0.12), transparent 30rem),
+        linear-gradient(135deg, #11100f 0%, #191715 50%, #0f1211 100%);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .quiz-shell {
+      width: min(940px, 100%);
+      background: rgba(27, 27, 26, 0.96);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 26px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(36, 35, 33, 0.7);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2vw, 1.8rem);
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 650;
+    }
+
+    .stat {
+      min-width: 92px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #171716;
+      text-align: center;
+    }
+
+    main {
+      padding: clamp(22px, 4vw, 38px);
+    }
+
+    .progress-wrap {
+      height: 10px;
+      background: #121211;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--correct-strong));
+      transition: width 260ms ease;
+    }
+
+    .question-meta {
+      color: var(--accent-strong);
+      font-weight: 760;
+      margin-bottom: 12px;
+      font-size: 1rem;
+    }
+
+    .question {
+      margin: 0 0 26px;
+      font-size: clamp(1.45rem, 3.3vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .answers {
+      display: grid;
+      gap: 14px;
+    }
+
+    .answer-btn {
+      width: 100%;
+      border: 1px solid #454039;
+      background: #262521;
+      color: var(--text);
+      border-radius: 8px;
+      min-height: 76px;
+      padding: 18px 20px;
+      text-align: left;
+      font: inherit;
+      font-size: clamp(1rem, 2.5vw, 1.18rem);
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      align-items: center;
+      gap: 14px;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      background: #302d27;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .answer-btn:focus-visible,
+    .next-btn:focus-visible,
+    .restart-btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .letter {
+      width: 34px;
+      height: 34px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #151514;
+      border: 1px solid #49443b;
+      color: var(--accent-strong);
+      font-weight: 820;
+    }
+
+    .answer-btn.correct {
+      background: linear-gradient(135deg, rgba(47, 143, 99, 0.98), rgba(39, 108, 78, 0.98));
+      border-color: var(--correct-strong);
+      color: #f5fff9;
+    }
+
+    .answer-btn.correct .letter {
+      background: rgba(8, 48, 31, 0.75);
+      border-color: rgba(245, 255, 249, 0.35);
+      color: #f5fff9;
+    }
+
+    .answer-btn.wrong {
+      background: linear-gradient(135deg, rgba(168, 70, 70, 0.98), rgba(125, 49, 49, 0.98));
+      border-color: var(--wrong-strong);
+      color: #fff7f7;
+    }
+
+    .answer-btn.wrong .letter {
+      background: rgba(70, 17, 17, 0.75);
+      border-color: rgba(255, 247, 247, 0.35);
+      color: #fff7f7;
+    }
+
+    .feedback-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 66px;
+      margin-top: 24px;
+    }
+
+    .feedback {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .feedback.good {
+      color: #86dcae;
+    }
+
+    .feedback.bad {
+      color: #ff9a9a;
+    }
+
+    .next-btn,
+    .restart-btn {
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #18120a;
+      min-height: 52px;
+      padding: 0 22px;
+      font: inherit;
+      font-weight: 840;
+      cursor: pointer;
+      transition: transform 150ms ease, background 150ms ease;
+      white-space: nowrap;
+    }
+
+    .next-btn:hover,
+    .restart-btn:hover {
+      transform: translateY(-1px);
+      background: var(--accent-strong);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-panel {
+      text-align: center;
+      padding: clamp(24px, 6vw, 54px) 16px;
+    }
+
+    .result-panel h2 {
+      margin: 0 0 12px;
+      font-size: clamp(2.1rem, 8vw, 4.4rem);
+      letter-spacing: 0;
+    }
+
+    .result-panel p {
+      margin: 0 auto 28px;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      line-height: 1.5;
+      font-weight: 650;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+        align-items: start;
+      }
+
+      header,
+      .feedback-row {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      header {
+        padding: 18px;
+      }
+
+      .stats {
+        justify-content: stretch;
+      }
+
+      .stat {
+        flex: 1;
+      }
+
+      main {
+        padding: 20px 18px 24px;
+      }
+
+      .answer-btn {
+        min-height: 70px;
+        grid-template-columns: 32px 1fr;
+        padding: 15px;
+      }
+
+      .letter {
+        width: 32px;
+        height: 32px;
+      }
+
+      .next-btn,
+      .restart-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-shell">
+    <header>
+      <h1>Earth and Space Science Quiz</h1>
+      <div class="stats" aria-live="polite">
+        <div class="stat" id="scoreStat">Score: 0</div>
+        <div class="stat" id="totalStat">0 / 0</div>
+      </div>
+    </header>
+
+    <main>
+      <section id="quizView">
+        <div class="progress-wrap" aria-hidden="true">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="question-meta" id="questionMeta"></div>
+        <h2 class="question" id="questionText"></h2>
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback-row">
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+          <button class="next-btn hidden" id="nextBtn" type="button">Next Question</button>
+        </div>
+      </section>
+
+      <section class="result-panel hidden" id="resultView">
+        <h2 id="resultScore"></h2>
+        <p id="resultMessage"></p>
+        <button class="restart-btn" id="restartBtn" type="button">Restart Quiz</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What factor has the most influence on a star's life cycle?",
+        options: ["Color", "Mass", "Distance from Earth", "Name"],
+        correct: 1
+      },
+      {
+        question: "What unit is used for distances inside our solar system?",
+        options: ["Light-years", "Miles", "Astronomical units", "Kiloparsecs"],
+        correct: 2
+      },
+      {
+        question: "What are the 3 main phases of matter?",
+        options: ["Heat, light, and sound", "Solid, liquid, and gas", "Proton, neutron, and electron", "Plasma, solid, and energy"],
+        correct: 1
+      },
+      {
+        question: "What weather is associated with an anticyclone?",
+        options: ["Low pressure and clouds", "High pressure and clear skies", "Heavy rain and rotation", "Thunder and lightning"],
+        correct: 1
+      },
+      {
+        question: "How does elevation affect atmospheric pressure and temperature?",
+        options: ["Elevation increases, pressure increases, temperature increases", "Elevation increases, pressure decreases, temperature decreases", "Elevation increases, pressure stays same, temperature decreases", "Elevation increases, pressure decreases, temperature increases"],
+        correct: 1
+      },
+      {
+        question: "What does a tornado \"watch\" mean?",
+        options: ["A tornado has been spotted", "Tornadoes are possible in the area", "A tornado is currently hitting your house", "The storm has passed"],
+        correct: 1
+      },
+      {
+        question: "What is the appearance of cirrus clouds?",
+        options: ["Rounded puffy masses", "Low sheets or layers", "High, white, and thin", "Dark vertical towers"],
+        correct: 2
+      },
+      {
+        question: "What does a tornado warning mean?",
+        options: ["Weather conditions are favorable for tornado formation", "A tornado has actually been spotted or indicated by radar", "The storm has fully cleared out", "High pressure is moving into the area"],
+        correct: 1
+      },
+      {
+        question: "What are the major events in the 4 layers of the atmosphere?",
+        options: ["Troposphere: weather; Stratosphere: ozone; Mesosphere: temp decreases; Thermosphere: temp increases", "Troposphere: ozone; Stratosphere: weather; Mesosphere: temp increases; Thermosphere: temp decreases", "Troposphere: space; Stratosphere: clouds; Mesosphere: ozone; Thermosphere: rain", "Troposphere: temp increases; Stratosphere: temp decreases; Mesosphere: weather; Thermosphere: ozone"],
+        correct: 0
+      },
+      {
+        question: "What is the appearance of stratus clouds?",
+        options: ["High, white, and thin", "Low sheets or layers", "Rounded puffy masses", "Dark vertical towers"],
+        correct: 1
+      },
+      {
+        question: "Where do hurricanes form?",
+        options: ["Over dry land", "Over warm ocean water", "Over polar ice caps", "In the upper atmosphere"],
+        correct: 1
+      },
+      {
+        question: "How does convection work?",
+        options: ["Through electromagnetic waves", "Through direct physical contact", "Through the circulation or movement of heated liquids or gases", "Through empty space with no matter"],
+        correct: 2
+      },
+      {
+        question: "What occurs during orographic lifting?",
+        options: ["Air is forced to rise over a mountainous barrier", "Unequal heating causes air pockets to rise", "Cold air runs into warm air", "Air sinks into a deep valley"],
+        correct: 0
+      },
+      {
+        question: "What scale is used to measure hurricane intensity?",
+        options: ["Fujita scale", "Richter scale", "Saffir-Simpson scale", "Kelvin scale"],
+        correct: 2
+      },
+      {
+        question: "What happens during localized convective lifting?",
+        options: ["Mountains force air up", "Unequal heating of Earth's surface makes air rise", "Two cold fronts collide", "Air flows downward into a valley"],
+        correct: 1
+      },
+      {
+        question: "What do isobars connect on a weather map?",
+        options: ["Equal temperature", "Equal rainfall", "Equal air pressure", "Equal wind speed"],
+        correct: 2
+      },
+      {
+        question: "What do isotherms show?",
+        options: ["Lines of equal rainfall", "Lines of equal air pressure", "Lines of equal wind speed", "Lines of equal temperature"],
+        correct: 3
+      },
+      {
+        question: "Which clouds produce thunderstorms?",
+        options: ["Cirrus", "Stratus", "Cumulonimbus", "Altocumulus"],
+        correct: 2
+      },
+      {
+        question: "What scale is used to measure tornados?",
+        options: ["Saffir-Simpson scale", "Fujita scale", "Richter scale", "Beaufort scale"],
+        correct: 1
+      },
+      {
+        question: "When does the summer solstice occur?",
+        options: ["March 21 or 22", "June 21 or 22", "September 22 or 23", "December 21 or 22"],
+        correct: 1
+      },
+      {
+        question: "Whats the point called where temperature meets saturation?",
+        options: ["Relative humidity", "Saturation level", "Dew point", "Condensation pressure"],
+        correct: 2
+      },
+      {
+        question: "How does an occluded front form?",
+        options: ["Warm air moves into cooler air", "A cold front overtakes a warm front", "Two air masses move in parallel", "Cold air moves into warm air"],
+        correct: 1
+      },
+      {
+        question: "Relative humidity compares actual water vapor to:",
+        options: ["The amount of nitrogen in the air", "What the air can hold at that temperature", "The weight of the clouds", "The dew point temperature"],
+        correct: 1
+      },
+      {
+        question: "How does air move in an anticyclone?",
+        options: ["Rising air", "Sinking air", "Horizontal air only", "Frozen air"],
+        correct: 1
+      },
+      {
+        question: "What layer of the atmosphere is ozone found in and what is its function?",
+        options: ["Troposphere; creates weather", "Stratosphere; filters most UV radiation", "Mesosphere; decreases temperature", "Thermosphere; absorbs X-rays"],
+        correct: 1
+      },
+      {
+        question: "What is the order of objects during a solar eclipse?",
+        options: ["Sun, Earth, Moon", "Sun, Moon, Earth", "Earth, Sun, Moon", "Moon, Sun, Earth"],
+        correct: 1
+      },
+      {
+        question: "What happens during a lunar eclipse?",
+        options: ["The Moon moves between Earth and Sun", "The Moon passes through Earth's shadow", "The Sun passes behind the Moon", "The Earth spins faster"],
+        correct: 1
+      },
+      {
+        question: "What unit is used for distances outside our solar system?",
+        options: ["Astronomical units", "Kilometers", "Light-years", "Miles"],
+        correct: 2
+      },
+      {
+        question: "What is caused by the rotation of Earth on its axis?",
+        options: ["Seasons", "Day and night", "Years", "Eclipses"],
+        correct: 1
+      },
+      {
+        question: "How does nuclear fusion occur in a star?",
+        options: ["Helium nuclei split into hydrogen", "Hydrogen nuclei combine into helium", "Oxygen burns to create heat", "The star absorbs light from other stars"],
+        correct: 1
+      },
+      {
+        question: "How long is a revolution from Earth?",
+        options: ["24 hours", "365 Days", "28 days", "12 hours"],
+        correct: 1
+      },
+      {
+        question: "What does an H-R diagram show?",
+        options: ["Distance and age", "Absolute magnitude and temperature", "Mass and rotation speed", "Planet orbits"],
+        correct: 1
+      },
+      {
+        question: "Where are most stars found on the H-R diagram?",
+        options: ["White dwarf section", "Red giant section", "Main-sequence", "Supergiant section"],
+        correct: 2
+      },
+      {
+        question: "What causes the Doppler effect?",
+        options: ["The actual expansion of a star's physical size", "The absolute brightness of a star changing", "The relative motion between a wave source and an observer", "The reflection of light waves off space dust"],
+        correct: 2
+      },
+      {
+        question: "What is a red shift?",
+        options: ["Light waves compressed as an object approaches", "Light waves stretched as an object moves away", "A star turning into a red giant", "Light reflecting off Mars"],
+        correct: 1
+      },
+      {
+        question: "What is a blue shift?",
+        options: ["Light waves compressed as an object moves toward Earth", "Light waves stretched as an object moves away", "A star cooling down", "Light moving through water"],
+        correct: 0
+      },
+      {
+        question: "What does Kepler's law involve?",
+        options: ["Orbits", "All of the above", "I forgot", "I forgot"],
+        correct: 1
+      },
+      {
+        question: "Who formulated the law of universal gravitation?",
+        options: ["Kepler", "Galileo", "Newton", "Hubble"],
+        correct: 2
+      },
+      {
+        question: "According to Kepler, how does a planet's speed change?",
+        options: ["It is always the same", "It varies as it orbits", "It stops every year", "It only slows down"],
+        correct: 1
+      },
+      {
+        question: "Which is the smallest planet in our solar system?",
+        options: ["Jupiter", "Venus", "Mercury", "Mars"],
+        correct: 2
+      },
+      {
+        question: "What does a star color indicate?",
+        options: ["Blue star: Hot; Red Star: Cool", "Blue star: Cool; Red Star: Hot", "Blue star: Close; Red Star: Far", "Blue star: Young; Red Star: Old"],
+        correct: 0
+      },
+      {
+        question: "A star's color is a direct clue to its:",
+        options: ["Distance", "Temperature", "Mass", "Volume"],
+        correct: 1
+      },
+      {
+        question: "What is a key characteristic of a black hole?",
+        options: ["It is made of neutrons", "Gravity is so strong that light cannot escape", "It is very bright and hot", "It orbits a moon"],
+        correct: 1
+      },
+      {
+        question: "What is not a characteristic of a Jovian planet?",
+        options: ["Gaseous composition", "Large mass", "Thick atmosphere", "Rocky"],
+        correct: 3
+      },
+      {
+        question: "Where is the asteroid belt between?",
+        options: ["Earth and Mars", "Mars and Jupiter", "Jupiter and Saturn", "Venus and Earth"],
+        correct: 1
+      },
+      {
+        question: "What is the correct order of the Sun's inside layers?",
+        options: ["Core, Radiative, Convection", "Convection, Radiative, Core", "Core, Photosphere, Chromosphere", "Radiative, Convection, Corona"],
+        correct: 0
+      },
+      {
+        question: "How do massive stars end their life cycle?",
+        options: ["They slowly fade away", "They end in a supernova", "They become small moons", "They turn into terrestrial planets"],
+        correct: 1
+      },
+      {
+        question: "What type of galaxy is the Milky Way?",
+        options: ["Elliptical", "Irregular", "Spiral", "Circular"],
+        correct: 2
+      },
+      {
+        question: "What are the 3 types of galaxy?",
+        options: ["Solar, Lunar, Stellar", "Irregular, Spiral, Elliptical", "Circular, Square, Triangular", "Dense, Light, Scattered"],
+        correct: 1
+      },
+      {
+        question: "What does the Big Bang theory explain?",
+        options: ["The formation of the solar system", "The beginning of the universe", "How gravity works", "Why the moon has craters"],
+        correct: 1
+      },
+      {
+        question: "What is the Nebular hypothesis?",
+        options: ["The expansion of distant galaxies", "The formation and evolution of the Solar System", "The death of high-mass stars", "The behavior of ocean tides"],
+        correct: 1
+      },
+      {
+        question: "Daily tides on Earth are caused by:",
+        options: ["Earth's internal heat", "The pull of the Moon and Sun", "Global warming", "Strong winds"],
+        correct: 1
+      },
+      {
+        question: "Which feature on the Moon is described as a \"sea\" of dark basaltic lava?",
+        options: ["Crater", "Highland", "Maria", "Rille"],
+        correct: 2
+      },
+      {
+        question: "What on the Moon's surface is bright?",
+        options: ["Maria", "Rilles", "Highlands", "Basaltic seas"],
+        correct: 2
+      },
+      {
+        question: "What are the 4 main parts of the Moon's surface?",
+        options: ["Mountains, valleys, oceans, volcanoes", "Craters, highlands, maria, and rilles", "Plates, ridges, trenches, faults", "Core, mantle, crust, atmosphere"],
+        correct: 1
+      },
+      {
+        question: "Which cloud type is described as \"puffy\"?",
+        options: ["Stratus", "Cirrus", "Cumulus", "Altostratus"],
+        correct: 2
+      },
+      {
+        question: "What is the deflection of wind caused by Earth's rotation called?",
+        options: ["Doppler effect", "Greenhouse effect", "Coriolis effect", "Pressure gradient"],
+        correct: 2
+      },
+      {
+        question: "What forms when two different air masses meet?",
+        options: ["A cyclone", "A front", "An isotherm", "A solstice"],
+        correct: 1
+      },
+      {
+        question: "Which is a major human-caused factor affecting global warming?",
+        options: ["Volcanic eruptions", "Solar flares", "Fossil Fuels", "Earth's tilt"],
+        correct: 2
+      },
+      {
+        question: "What is the correct order of atmospheric layers from bottom to top?",
+        options: ["Troposphere, Stratosphere, Mesosphere, Thermosphere", "Stratosphere, Troposphere, Thermosphere, Mesosphere", "Mesosphere, Thermosphere, Troposphere, Stratosphere", "Thermosphere, Mesosphere, Stratosphere, Troposphere"],
+        correct: 0
+      },
+      {
+        question: "Which method transfers heat through electromagnetic waves?",
+        options: ["Conduction", "Convection", "Radiation", "Evaporation"],
+        correct: 2
+      },
+      {
+        question: "What is required for heat transfer by conduction?",
+        options: ["Moving material", "Physical contact", "Empty space", "A vacuum"],
+        correct: 1
+      }
+    ];
+
+    const questionMeta = document.getElementById("questionMeta");
+    const questionText = document.getElementById("questionText");
+    const answersEl = document.getElementById("answers");
+    const feedback = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const progressBar = document.getElementById("progressBar");
+    const scoreStat = document.getElementById("scoreStat");
+    const totalStat = document.getElementById("totalStat");
+    const quizView = document.getElementById("quizView");
+    const resultView = document.getElementById("resultView");
+    const resultScore = document.getElementById("resultScore");
+    const resultMessage = document.getElementById("resultMessage");
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    function renderQuestion() {
+      const item = questions[currentQuestion];
+      answered = false;
+      questionMeta.textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+      questionText.textContent = item.question;
+      answersEl.innerHTML = "";
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      nextBtn.classList.add("hidden");
+      updateStats();
+
+      item.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer-btn";
+        button.innerHTML = `<span class="letter">${String.fromCharCode(65 + index)}</span><span>${option}</span>`;
+        button.addEventListener("click", () => selectAnswer(index));
+        answersEl.appendChild(button);
+      });
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (answered) return;
+
+      answered = true;
+      const item = questions[currentQuestion];
+      const buttons = answersEl.querySelectorAll(".answer-btn");
+      const isCorrect = selectedIndex === item.correct;
+
+      if (isCorrect) {
+        score++;
+        feedback.textContent = "Correct";
+        feedback.classList.add("good");
+      } else {
+        feedback.textContent = `Incorrect. Correct answer: ${item.options[item.correct]}`;
+        feedback.classList.add("bad");
+      }
+
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.correct) button.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) button.classList.add("wrong");
+      });
+
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? "See Results" : "Next Question";
+      nextBtn.classList.remove("hidden");
+      updateStats();
+    }
+
+    function updateStats() {
+      scoreStat.textContent = `Score: ${score}`;
+      totalStat.textContent = `${currentQuestion + 1} / ${questions.length}`;
+      const completed = currentQuestion + (answered ? 1 : 0);
+      progressBar.style.width = `${(completed / questions.length) * 100}%`;
+    }
+
+    function showResults() {
+      quizView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+      progressBar.style.width = "100%";
+      resultScore.textContent = `${score}/${questions.length} Correct`;
+
+      const percent = Math.round((score / questions.length) * 100);
+      if (percent >= 90) {
+        resultMessage.textContent = "Excellent work. You are ready for a serious test run.";
+      } else if (percent >= 75) {
+        resultMessage.textContent = "Strong score. A quick review of the missed questions should tighten it up.";
+      } else {
+        resultMessage.textContent = "Good practice round. Run it again and let the green answers lock in.";
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentQuestion === questions.length - 1) {
+        showResults();
+        return;
+      }
+
+      currentQuestion++;
+      renderQuestion();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentQuestion = 0;
+      score = 0;
+      resultView.classList.add("hidden");
+      quizView.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
